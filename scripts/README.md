@@ -26,6 +26,75 @@ pnpm exec tsx scripts/pack-and-install.ts
 
 You can also run this command directly if you prefer.
 
+## `release-notes.mjs`
+
+Builds the title and body of a GitHub release from the version's section in
+`docs/changelogs/`, so the release always matches the changelog at the
+released commit. The publish workflows (`publish-npm.yml`,
+`publish-npm-sdk.yml`, `publish-nuget.yml`, `publish-pypi.yml`) run it before
+publishing, so a version without a changelog section fails before anything is
+released.
+
+```bash
+node scripts/release-notes.mjs --component=cli --version=0.19.0 --out=release-notes.md
+```
+
+`--component` is `cli`, `sdk-nodejs`, `sdk-dotnet` or `sdk-python`. The
+previous tag is the highest `MAJOR.MINOR.PATCH` tag of the same component, and
+the PR list comes from GitHub's generated release notes, so the `gh` CLI must
+be authenticated (`GH_TOKEN` in CI). `--dry-run` replaces `--out`: it prints
+the rendered notes without calling GitHub (the PR list stays empty) or writing
+any output, and `changelog-check.yml` uses it on PRs. The optional title and
+summary come from a `<!-- release ... -->` comment in the changelog section
+(see the `doc-maintenance` skill).
+
+## `check-released-changelogs.mjs`
+
+Fails when a change adds lines to a changelog section whose version is already
+tagged (for example `## [0.19.0]` when `v0.19.0` exists). Release notes are
+built from the changelog at the tag, so such entries would describe code that
+did not ship: they belong in a new version section. The
+`changelog-check.yml` workflow runs it on PRs that touch `docs/changelogs/`,
+against the merge base with `main`.
+
+```bash
+node scripts/check-released-changelogs.mjs --base=origin/main
+```
+
+To correct an already released section on purpose, label the PR
+`changelog-correction` and the check is skipped.
+
+## `check-test-try-blocks.mjs`
+
+Fails when a test runs a `try` block. Tests are Vitest `it`/`test` callbacks
+(including `.only`, `.skip`, `.each`), xUnit `[Fact]`/`[Theory]` methods and
+pytest `Should_*` functions (the `python_functions` rule in
+`tests/sdks/python/pyproject.toml`). A `try` counts when it is in the test
+body or in a function or method of the same file that the test calls,
+directly or through other helpers: a helper is just a way to share or tidy
+the test's own code. Tests clean up with framework teardown (`afterEach`,
+`onTestFinished`, `IAsyncLifetime`, pytest `yield` fixtures) and check errors
+with throw assertions, so a `try` there hides a failure or skips an assertion
+(see the `common-testing-conventions` skill). Hooks, callbacks registered
+with `onTestFinished` or `onTestFailed`, helpers that only those call, and
+code in other files (such as `tests/support/` and the LocalStack fixtures) are
+not checked.
+
+The check reads source text, not a syntax tree, and follows helpers by name
+within the file. A name that a test or helper declares at the top level of
+its own body (a variable, or a nested or local function) shadows a helper of
+the same name, so it is not followed. A declaration inside a nested block or
+function does not shadow it, so the helper is still followed: the check may
+then report a `try` the test never runs (rename one of the functions), but it
+never misses one.
+
+It scans tracked files only and has no dependencies. `pnpm lint` runs it, and
+`test-try-blocks.yml` runs it on PRs that touch tests.
+
+```bash
+node scripts/check-test-try-blocks.mjs
+```
+
 ## Publishing Workflows
 
 ### GitHub Action Publishing (`.github/workflows/publish-action.yml`)

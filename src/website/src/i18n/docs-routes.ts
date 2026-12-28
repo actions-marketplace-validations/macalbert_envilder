@@ -1,16 +1,29 @@
 export const docsRouteKeys = [
   'hub',
   'getting-started',
+  'alternatives',
+  'guide-ssm-to-env',
+  'guide-azure-key-vault-to-env',
+  'guide-github-actions-ssm',
+  'guide-dotnet-parameter-store',
+  'guide-localstack-integration-tests',
+  'guide-ai-coding-agents-env',
+  'security',
   'aws-ssm',
   'azure-key-vault',
+  'custom-provider',
   'map-file',
   'cli-pull',
   'cli-push',
   'cli-exec',
+  'cli-validate',
   'github-action',
   'sdk-dotnet',
   'sdk-python',
   'sdk-nodejs',
+  'troubleshoot-sso-session-expired',
+  'troubleshoot-parameter-not-found',
+  'troubleshoot-ssm-access-denied',
 ] as const;
 
 export type DocsRouteKey = (typeof docsRouteKeys)[number];
@@ -19,7 +32,14 @@ export type DocsArticleRouteKey = Exclude<DocsRouteKey, 'hub'>;
 export interface DocsRoute {
   key: DocsRouteKey;
   path: string;
-  navGroup: 'gettingStarted' | 'providers' | 'cli' | 'githubAction' | 'sdks';
+  navGroup:
+    | 'gettingStarted'
+    | 'guides'
+    | 'providers'
+    | 'cli'
+    | 'githubAction'
+    | 'sdks'
+    | 'troubleshooting';
   legacyHashes: readonly string[];
 }
 
@@ -37,6 +57,54 @@ export const docsRouteManifest = [
     legacyHashes: ['overview', 'requirements', 'installation'],
   },
   {
+    key: 'alternatives',
+    path: '/docs/alternatives/',
+    navGroup: 'gettingStarted',
+    legacyHashes: [],
+  },
+  {
+    key: 'guide-ssm-to-env',
+    path: '/docs/guides/ssm-to-env/',
+    navGroup: 'guides',
+    legacyHashes: [],
+  },
+  {
+    key: 'guide-azure-key-vault-to-env',
+    path: '/docs/guides/azure-key-vault-to-env/',
+    navGroup: 'guides',
+    legacyHashes: [],
+  },
+  {
+    key: 'guide-github-actions-ssm',
+    path: '/docs/guides/github-actions-ssm/',
+    navGroup: 'guides',
+    legacyHashes: [],
+  },
+  {
+    key: 'guide-dotnet-parameter-store',
+    path: '/docs/guides/dotnet-parameter-store/',
+    navGroup: 'guides',
+    legacyHashes: [],
+  },
+  {
+    key: 'guide-localstack-integration-tests',
+    path: '/docs/guides/localstack-integration-tests/',
+    navGroup: 'guides',
+    legacyHashes: [],
+  },
+  {
+    key: 'guide-ai-coding-agents-env',
+    path: '/docs/guides/ai-coding-agents-env/',
+    navGroup: 'guides',
+    legacyHashes: [],
+  },
+  {
+    key: 'security',
+    path: '/docs/security/',
+    navGroup: 'gettingStarted',
+    legacyHashes: [],
+  },
+  {
     key: 'aws-ssm',
     path: '/docs/providers/aws-ssm/',
     navGroup: 'providers',
@@ -47,6 +115,12 @@ export const docsRouteManifest = [
     path: '/docs/providers/azure-key-vault/',
     navGroup: 'providers',
     legacyHashes: ['azure-setup'],
+  },
+  {
+    key: 'custom-provider',
+    path: '/docs/providers/custom/',
+    navGroup: 'providers',
+    legacyHashes: [],
   },
   {
     key: 'map-file',
@@ -69,6 +143,12 @@ export const docsRouteManifest = [
   {
     key: 'cli-exec',
     path: '/docs/cli/exec/',
+    navGroup: 'cli',
+    legacyHashes: [],
+  },
+  {
+    key: 'cli-validate',
+    path: '/docs/cli/validate/',
     navGroup: 'cli',
     legacyHashes: [],
   },
@@ -96,15 +176,35 @@ export const docsRouteManifest = [
     navGroup: 'sdks',
     legacyHashes: ['sdk-nodejs'],
   },
+  {
+    key: 'troubleshoot-sso-session-expired',
+    path: '/docs/troubleshooting/sso-session-expired/',
+    navGroup: 'troubleshooting',
+    legacyHashes: [],
+  },
+  {
+    key: 'troubleshoot-parameter-not-found',
+    path: '/docs/troubleshooting/parameter-not-found/',
+    navGroup: 'troubleshooting',
+    legacyHashes: [],
+  },
+  {
+    key: 'troubleshoot-ssm-access-denied',
+    path: '/docs/troubleshooting/ssm-access-denied/',
+    navGroup: 'troubleshooting',
+    legacyHashes: [],
+  },
 ] as const satisfies readonly DocsRoute[];
 
 /** Docs navigation sections, in display order, shared by the sidebar and the navbar. */
 export const docsNavGroups = [
   { key: 'gettingStarted', labelKey: 'navGettingStarted' },
+  { key: 'guides', labelKey: 'navGuides' },
   { key: 'providers', labelKey: 'navProviders' },
   { key: 'cli', labelKey: 'sidebarCli' },
   { key: 'githubAction', labelKey: 'sidebarGha' },
   { key: 'sdks', labelKey: 'sidebarSdks' },
+  { key: 'troubleshooting', labelKey: 'navTroubleshooting' },
 ] as const satisfies readonly {
   key: DocsRoute['navGroup'];
   labelKey: string;

@@ -8,13 +8,14 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "docs:dates": "astro build && node scripts/update-docs-dates.mjs",
     "format": "biome check --write --unsafe && biome format --write",
     "format:check": "biome check && biome format",
     "lint": "biome check",
     "lint:fix": "biome check --write"
   },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.4",
+    "@astrojs/sitemap": "3.7.6",
     "astro": "^7.4.1"
   },
   "devDependencies": {
